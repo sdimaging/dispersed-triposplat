@@ -1,0 +1,11 @@
+/inbox/
+/output/
+/completed/
+/processing/
+/.dispersed/
+__pycache__/
+*.py[cod]
+.venv/
+*.safetensors
+*.ply
+*.splat
