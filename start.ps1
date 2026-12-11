@@ -15,6 +15,7 @@ $settingsPath = Join-Path $vault 'triposplat.json'
 $identityPath = Join-Path $vault 'worker_ed25519'
 $runtime = Join-Path $vault 'python/Scripts/python.exe'
 $controller = Join-Path $PSScriptRoot 'controller/run.py'
+$keyPage = 'https://console.dispersed.com/keys'
 $flags = @('--root', $PSScriptRoot, '--settings', $settingsPath)
 if ($MaxMinutes) { $flags += @('--max-minutes', "$MaxMinutes") }
 if ($Only) { $flags += @('--only', $Only) }
@@ -49,6 +50,20 @@ function Initialize-Runtime {
 
 function Set-UpConnection {
     Initialize-Runtime
+    $needsKey = $ReplaceKey -or -not (Test-Path -LiteralPath $credentialPath -PathType Leaf)
+    if ($needsKey) {
+        Write-Host ''
+        Write-Host '1. Sign in to Dispersed in your browser with your OTOY account.'
+        Write-Host '2. In API Keys, choose Create API Key and the Compute Consumer preset.'
+        Write-Host '3. Copy both values, then return here. Dispersed shows the secret key once.'
+        Write-Host "Opening $keyPage"
+        try {
+            Start-Process $keyPage
+        } catch {
+            Write-Host "Open $keyPage in your browser to continue."
+        }
+        Write-Host ''
+    }
     $saved = $null
     $previousIp = $null
     if (Test-Path -LiteralPath $settingsPath -PathType Leaf) {
@@ -63,14 +78,13 @@ function Set-UpConnection {
     if (-not $ip) { throw 'Enter your public IPv4 address.' }
     Invoke-Checked $runtime @($controller, '--validate-ip', $ip)
 
-    if ((Test-Path -LiteralPath $credentialPath -PathType Leaf) -and -not $ReplaceKey) {
-        $credential = Import-Clixml -LiteralPath $credentialPath
-    } else {
-        Write-Host 'Sign in to Dispersed and create a Compute Consumer key at https://console.dispersed.com/keys'
+    if ($needsKey) {
         $public = (Read-Host 'API public key (pk_...)').Trim()
         $secret = Read-Host 'API secret key (sk_...)' -AsSecureString
         if ($public -notmatch '^pk_.+' -or $secret.Length -lt 4) { throw 'Enter the public and secret key pair.' }
         $credential = [PSCredential]::new($public, $secret)
+    } else {
+        $credential = Import-Clixml -LiteralPath $credentialPath
     }
 
     $env:DISPERSED_PUBLIC_KEY = $credential.UserName
@@ -106,7 +120,7 @@ function Set-UpConnection {
     } finally {
         Remove-Item -LiteralPath $tempCredential, $tempSettings -ErrorAction SilentlyContinue
     }
-    Write-Host 'Setup complete. Open Run Dispersed to submit the images in your inbox.'
+    Write-Host 'Setup complete. Double-click Run Dispersed.bat to start a batch.'
 }
 
 try {
@@ -116,7 +130,15 @@ try {
     if ($ReplaceKey -and -not $Setup) { throw 'Use -ReplaceKey with the setup launcher.' }
     if ($Setup) { Set-UpConnection; exit 0 }
     if ($Prepare) { Initialize-Runtime; exit 0 }
-    if (-not (Test-Path -LiteralPath $runtime -PathType Leaf)) {
+    $runtimeReady = Test-Path -LiteralPath $runtime -PathType Leaf
+    $connectionSaved = (Test-Path -LiteralPath $credentialPath -PathType Leaf) -and
+        (Test-Path -LiteralPath $settingsPath -PathType Leaf)
+    if (-not $Preview -and -not $Stop -and (-not $runtimeReady -or -not $connectionSaved)) {
+        Write-Host 'First run. Set up your Dispersed connection once.'
+        Set-UpConnection
+        exit 0
+    }
+    if (-not $runtimeReady) {
         if ($Preview) { Initialize-Runtime }
         else { throw 'Open Set up Dispersed first.' }
     }
@@ -126,8 +148,7 @@ try {
     }
     $needsAuth = -not $Stop -or (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'processing/.dispersed-active.json'))
     if ($needsAuth) {
-        if (-not (Test-Path -LiteralPath $credentialPath -PathType Leaf) -or
-            -not (Test-Path -LiteralPath $settingsPath -PathType Leaf)) {
+        if (-not $connectionSaved) {
             throw 'Open Set up Dispersed to save your API connection and SSH settings.'
         }
         $credential = Import-Clixml -LiteralPath $credentialPath

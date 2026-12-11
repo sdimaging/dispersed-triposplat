@@ -2,7 +2,7 @@
 
 Start with one well-separated subject. A three-quarter angle with even lighting is a useful first test. A clean alpha channel can also help isolate the subject.
 
-1. Open **Set up Dispersed.bat**. Enter the public IPv4 for the network you are using and your Compute Consumer API key pair. Setup checks the connection without submitting a job. If your address changes, rerun setup. To replace the API key, run `& '.\Set up Dispersed.bat' -ReplaceKey` from PowerShell.
+1. Double-click **Run Dispersed.bat** and follow the [one-time authentication steps](authentication.md). The first launch opens the official sign-in page and checks the connection without submitting a job. Later runs read the saved key on the same Windows account.
 2. Copy one image into `inbox`. Open **Preview Inbox.bat** to verify the file and hourly ceiling.
 3. Open **Run Dispersed.bat**. Watch for the GPU quote, job ID, upload, verified exports, and confirmed shutdown. Startup and transfer times vary. Fresh workers install the pinned runtime dependencies and fetch the pinned weights.
 4. Open the batch folder in `output`. The PLY and SPLAT carry the Gaussian scene. The WebP is the processed image that went into the model. Originals with verified outputs move to `completed`. Images without verified exports are returned to `inbox` or held under `processing` if returning them would overwrite a file.

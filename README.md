@@ -6,9 +6,9 @@ Turn a folder of still images into Gaussian splats on a remote GPU. After one-ti
 
 ## Get started
 
-1. Download the [Windows launcher ZIP](https://github.com/sdimaging/dispersed-triposplat/releases/tag/v0.1.0-rc.1).
+1. Download the [Windows launcher ZIP](https://github.com/sdimaging/dispersed-triposplat/releases/tag/v0.1.0-rc.2).
 2. Extract the ZIP to a writable local folder. Install 64-bit Python 3.11 or newer and the Windows OpenSSH Client.
-3. Double-click **Set up Dispersed.bat**. Use the [Dispersed Console](https://console.dispersed.com/keys) to create a Compute Consumer API key. Enter the key pair and your public IPv4 address once. The launcher keeps the credentials outside the project folder and protects the secret with Windows DPAPI.
+3. Double-click **Run Dispersed.bat**. The first run opens the [Dispersed Console](https://console.dispersed.com/keys) and guides you through setup. Sign in with OTOY, create a Compute Consumer API key, and enter the key pair and your public IPv4 address. The launcher keeps the credentials outside the project folder and protects the secret with Windows DPAPI.
 4. Put a PNG, JPG, JPEG, WebP, or BMP you have permission to process in `inbox`. Double-click **Preview Inbox.bat** to see the selection and rate ceiling before submitting.
 5. Double-click **Run Dispersed.bat**. Keep the PC awake and connected until the launcher confirms worker shutdown. Open the new folder under `output` to find one PLY, SPLAT, conditioning WebP, and validation record per verified image.
 
@@ -17,5 +17,6 @@ The controller requests one NVIDIA RTX 3090, 16 GB RAM, and 24 GB storage. The d
 **Keep an eye on shutdown.** A persistent worker can continue billing if your PC powers off or loses its connection. After reconnecting, open **Stop Dispersed.bat** from the same toolkit folder. If it cannot confirm shutdown, stop the job in the Dispersed Console. The controller logs the job ID under `processing`.
 
 - [First-run tutorial](docs/tutorial.md)
+- [One-time sign-in and saved credentials](docs/authentication.md)
 - [Source and third-party notices](docs/source-and-notices.md)
 - [Dispersed API key documentation](https://docs.dispersed.com/api-key)
